@@ -6,6 +6,22 @@ step at a time. Run the commands yourself where you can, and tell them
 plainly what each one did. Stop and ask when a step needs something only
 they have (an API key, their CV, their phone).
 
+## Read this first
+
+- There is no shared board and no account. Each person runs their own
+  copy on their own Mac. Nothing to sign up for, nothing to log in to.
+- The board lives at http://localhost:4750 and never asks for a password
+  there. If they see a sign-in page, they opened some other address (a
+  vercel.app link, a 192.168... address, another device). Send them to
+  http://localhost:4750 on the Mac that runs it.
+- There is no default password. `BOARD_PASSWORD` only exists for the
+  optional hosting at the end, and they make it up themselves.
+- Do the "Steps" section only. Skip "Hosting the board" unless they ask
+  to open the board on their phone, and only once everything else works.
+- The tool's own messages say `jobsearch <command>`. That command is not
+  installed globally. Run it as `node bin/jobsearch.mjs <command>` from
+  this folder, and tell them the same.
+
 ## What it is
 
 Every hour a script pulls fresh frontend and product engineering roles
@@ -31,14 +47,21 @@ Make sure they fill all three. A blank voice.md gives clean, flat letters.
 - A Mac that stays on. The board runs anywhere, but the "at the desk or
   away" check reads macOS only. On Linux or Windows everything goes to
   the phone.
-- Node 22.6 or newer. Check: `node -v`.
-- An Anthropic API key. About 6 cents a brief. https://console.anthropic.com
+- Node 22.6 or newer. Check: `node -v`. If it's older or missing, they
+  install it from https://nodejs.org (the LTS button) and open a new
+  terminal.
+- Git, to clone this. `git --version`. On a Mac, running it offers to
+  install it if it's missing.
+- Something to write the drafts, one of:
+  - An Anthropic API key. About 6 cents a brief. https://console.anthropic.com
+  - Claude Code or Codex, installed and logged in on this Mac. Runs on
+    their plan, costs nothing extra.
 - Chrome, for the extension.
 - The ntfy app on their phone, for pings. Free. https://ntfy.sh
 - Optional: a Gmail app password to send letters from the board.
   https://myaccount.google.com/apppasswords
-- Optional: a free Upstash Redis, only if they will host the board
-  somewhere and want the phone to open it. Skip this the first time.
+
+That is all. No database, no Vercel, no password for a normal setup.
 
 ## Steps
 
@@ -72,14 +95,16 @@ Run every command from this folder.
    - The title regexes at the top of scripts/score.mjs if they are not a
      frontend or product engineer.
 6. `node bin/jobsearch.mjs doctor`. Fix anything it lists.
-7. `npm test`. 21 tests on the scoring and the verdict gate. All pass.
+7. `npm test`. 34 tests on the scoring, the feeds and the verdict gate.
+   All pass.
 8. `node bin/jobsearch.mjs scan --hours 24 --no-draft`. First scan, no
    Claude calls, a few minutes. It prints how many roles each feed gave
    and how many were kept.
 9. `node bin/jobsearch.mjs dev`. Open http://localhost:4750. They should
    see the roles. Leave this running in a terminal.
-10. `node bin/jobsearch.mjs scan`. A real scan with drafts. Up to 8 briefs,
-    about 20 seconds and 6 cents each. Refresh the board: roles under
+10. `node bin/jobsearch.mjs scan`. A real scan with drafts. Up to 8 briefs
+    with an API key (about 20 seconds and 6 cents each), 3 with Claude
+    Code or Codex. Refresh the board: roles under
     "Ready to apply" and "Write yourself" have a brief and a letter. Read
     one letter together. If it does not sound like them, fix voice.md and
     click "Rewrite" on that role.
@@ -91,7 +116,13 @@ Run every command from this folder.
     first run prints a topic name like js-8f3a... Subscribe to that topic
     in the app. Run the test again; the phone should buzz.
 13. `node bin/jobsearch.mjs schedule install`. Runs the scan every hour
-    through launchd. `schedule status` shows the last run and the log.
+    through launchd. `node bin/jobsearch.mjs schedule status` shows the
+    last run and the log.
+
+Done. Tell them what to do each day: keep `node bin/jobsearch.mjs dev`
+running in a terminal, open http://localhost:4750, read the roles under
+"Ready to apply". After a restart of the Mac, start `dev` again; the
+hourly scan restarts by itself.
 
 ## Sending letters by email
 
@@ -103,9 +134,14 @@ themselves first. Without SMTP, the copy button still works.
 
 ## Hosting the board, so the phone can open it (optional)
 
+Skip this unless they ask for it. The phone pings work without it; only
+opening the full board on the phone needs it. It takes about 30 more
+minutes and two free accounts.
+
 On a laptop the board answers only on localhost. To open it from a phone
 it has to live on a server. Vercel's free plan and Upstash's free plan are
-enough. The Mac still runs the hourly scan; the server only shows the
+enough. This is the only part of the setup with a password, and they
+choose it in step 2. The Mac still runs the hourly scan; the server only shows the
 board and writes briefs for roles sent in from the phone. The hosted
 board needs an Anthropic API key. Claude Code and Codex only work on the
 Mac.
@@ -193,7 +229,14 @@ already gives the API routes 300 seconds, which a brief needs.
 
 ## When something breaks
 
-- `doctor` first. It says what is missing.
+- `node bin/jobsearch.mjs doctor` first. It says what is missing.
+- A sign-in page or "job board password": they are not on
+  http://localhost:4750. Open that on the Mac running `dev`. No password
+  exists unless they set up hosting.
+- "The board only answers on localhost": same thing, wrong address.
+- `command not found: jobsearch`: run `node bin/jobsearch.mjs` instead.
+- http://localhost:4750 doesn't load: `dev` isn't running. Start it and
+  keep that terminal open.
 - Scan log: `~/Library/Logs/jobsearch-scan.log`.
 - "drafts skipped: data/voice.md is missing": step 4.
 - LinkedIn returns 429: the scan backs off on its own. Wait an hour.
@@ -208,3 +251,7 @@ already gives the API routes 300 seconds, which a brief needs.
 - Never change scripts/score.mjs or jobsearch.config.mjs without saying
   what will change on the board and why.
 - Do not run `npm run build` while `dev` is running.
+- Don't start the hosting section on your own. A normal setup never
+  needs Vercel, Upstash, Firestore or a password.
+- Any vercel.app link they find belongs to someone else's board. It is
+  not a demo and they can't sign in to it.

@@ -7,6 +7,13 @@ bumps the last one.
 To update your copy: `git pull`, then `npm run doctor`. Run `npm install`
 only when an entry says so.
 
+## 1.4.1 (2026-11-27)
+
+Setup docs only. The README and AGENT.md now say up front that there is
+no shared board and no password: your board is at http://localhost:4750
+and never asks for one. Hosting is marked optional and last, and the
+agent is told not to start it unless you ask. No `npm install` needed.
+
 ## 1.4.0 (2026-11-02)
 
 The board can live in Firestore. Set `JOBSEARCH_STORE=firestore` and

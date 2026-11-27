@@ -70,32 +70,59 @@ Every draft is checked for words that read as AI, retried once if it slips, and 
 
 ## Setup
 
-You need a Mac that stays on, Node 22 or newer, Chrome, and the ntfy app on your phone. For the drafts you need one of these: an Anthropic API key (about 6 cents per role), or Claude Code or Codex logged in on the Mac. Without a key the board uses Claude Code, or Codex if that's all you have; `AI=claude` or `AI=codex` in .env.local picks one. It runs on your plan, writes 3 briefs a scan instead of 8, and works only on your own computer, not on a hosted board.
+There is nothing to sign up for. You run your own copy on your own Mac, and the board opens at http://localhost:4750 with no password. If you ever see a sign-in page, you're on some other address. Go to localhost.
 
-The easy way: clone this, open the folder in your coding agent and say
+You need:
+
+- A Mac that stays on.
+- Node 22.6 or newer (`node -v`; get it at [nodejs.org](https://nodejs.org)).
+- Chrome, and the free [ntfy](https://ntfy.sh) app on your phone.
+- Something to write the drafts: an Anthropic API key (about 6 cents a role), or Claude Code or Codex logged in on the Mac (runs on your plan, 3 briefs a scan instead of 8).
+
+### The easy way
+
+```
+git clone https://github.com/codiejay/jobsearch.git
+cd jobsearch
+```
+
+Open that folder in Claude Code, Codex or Cursor and say:
 
 > Read AGENT.md and set this up with me.
 
-It walks you through, about half an hour. By hand:
+It asks for your details, runs the commands and stops when it needs something only you have. About half an hour.
+
+### By hand
+
+Run these from the `jobsearch` folder, in order:
 
 ```
 npm install
-node bin/jobsearch.mjs init        # your facts, written to data/
-node bin/jobsearch.mjs doctor      # what is still missing
+node bin/jobsearch.mjs init        # asks your details, writes data/
+```
+
+Paste your CV as plain text into `data/cv.txt`, fill in `data/voice.md`, and put your CV PDF at `data/cv.pdf`. If you use an API key, add it to `.env.local`. Then:
+
+```
+node bin/jobsearch.mjs doctor      # lists what is still missing
 node bin/jobsearch.mjs scan --hours 24 --no-draft
-node bin/jobsearch.mjs dev         # http://localhost:4750
-node bin/jobsearch.mjs scan        # with briefs and letters
-node bin/jobsearch.mjs schedule install
+node bin/jobsearch.mjs dev         # the board, at http://localhost:4750. Keep it open.
+node bin/jobsearch.mjs scan        # in a second terminal: briefs and letters
+node bin/jobsearch.mjs schedule install   # scan every hour
 ```
 
 Then load `extension/` in Chrome (chrome://extensions, Developer mode, Load unpacked) and run `node bin/jobsearch.mjs ping --test` for the phone.
+
+When the tool prints `jobsearch <something>`, run it as `node bin/jobsearch.mjs <something>`.
+
+Want the full board on your phone too? That's optional and needs Vercel and a free database. See "Hosting the board" in [AGENT.md](AGENT.md). It's the only part with a password, and you pick it.
 
 <br>
 
 ## How it works
 
 ```
-bin/jobsearch.mjs      the command: init, doctor, dev, scan, ping, schedule
+bin/jobsearch.mjs      the command: init, doctor, dev, scan, ping, schedule, sync, extension
 jobsearch.config.mjs   the rules: queries, places, regions, thresholds
 scripts/scan.mjs       the hourly scan
 scripts/score.mjs      the rule score, and the title regexes
@@ -112,4 +139,4 @@ The defaults are for a frontend or product engineer who lives outside the EU and
 
 ## Privacy
 
-Everything runs on your machine. The CV and letters go to the model that writes the brief (Anthropic, or OpenAI if you use Codex), and nowhere else. A phone ping carries the title, company, location and fit only. The board answers only on localhost unless you set a password. If you host it and run `jobsearch sync`, your CV, profile and voice are copied to your own Redis so the hosted board can draft too.
+Everything runs on your machine. The CV and letters go to the model that writes the brief (Anthropic, or OpenAI if you use Codex), and nowhere else. A phone ping carries the title, company, location and fit only. The board answers only on localhost unless you set a password. If you host it and run `node bin/jobsearch.mjs sync`, your CV, profile and voice are copied to your own Redis or Firestore so the hosted board can draft too.
